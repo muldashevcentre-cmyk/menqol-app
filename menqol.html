@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>MENQOL — Menopause-Specific Quality of Life Questionnaire</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 20px;
+      max-width: 1000px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 1.1em;
+    }
+    .lang-switch {
+      font-size: 0.9em;
+    }
+    .lang-switch button {
+      border: 1px solid #1976d2;
+      background: #fff;
+      color: #1976d2;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .lang-switch button.active {
+      background: #1976d2;
+      color: #fff;
+    }
+    h1, h2 {
+      margin-bottom: 0.3em;
+    }
+    .instructions {
+      background: #f5f5f5;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    .scale-header {
+      text-align: center;
+      width: 260px;
+    }
+    .answers {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .answers label {
+      margin: 0 2px;
+      font-size: 0.85em;
+    }
+    .domain-title {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    .results {
+      background: #eef9ff;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: none;
+      background: #1976d2;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1em;
+      margin-right: 10px;
+      margin-top: 5px;
+    }
+    .btn.secondary {
+      background: #757575;
+    }
+    .btn.csv {
+      background: #388e3c;
+    }
+    .note {
+      font-size: 0.85em;
+      color: #555;
+    }
+    .error {
+      color: #c62828;
+      margin-top: 10px;
+    }
+    .result-line {
+      margin: 4px 0;
+    }
+    .meta-fields {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .meta-fields label {
+      font-size: 0.9em;
+    }
+    .meta-fields input {
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- адаптируйте название под вашу клинику -->
+    PAGI Health & Mind Clinic — MENQOL
+  </div>
+  <div class="lang-switch">
+    <span data-i18n="lang_label">Язык / Language:</span>
+    <button type="button" id="btnRu" class="active" onclick="setLocale('ru')">RU</button>
+    <button type="button" id="btnEn" onclick="setLocale('en')">EN</button>
+  </div>
+</header>
+
+<h1 data-i18n="title">MENQOL — Менопаузальный специфический опросник качества жизни</h1>
+
+<div class="meta-fields">
+  <div>
+    <label data-i18n="patient_id_label">ID пациентки / Patient ID:</label><br>
+    <input type="text" id="patientId">
+  </div>
+  <div>
+    <label data-i18n="date_label">Дата / Date:</label><br>
+    <input type="date" id="examDate">
+  </div>
+</div>
+
+<div class="instructions">
+  <p data-i18n="instr_1">
+    Инструкция: оцените, насколько в течение последнего месяца вас беспокоил каждый симптом.
+  </p>
+  <p data-i18n="instr_2">
+    Шкала: 0 — не беспокоит; 1 — слишком слабо, чтобы сказать; 2 — немного; 3 — средне; 4 — достаточно сильно; 5 — очень сильно; 6 — чрезвычайно сильно.
+  </p>
+  <p class="note" data-i18n="instr_3">
+    Все поля обязательны. После заполнения нажмите «Рассчитать показатели» для получения доменных и общего scores.
+  </p>
+</div>
+
+<form id="menqolForm">
+
+  <!-- Вазомоторный домен Q1–Q5 -->
+  <div class="domain-title" data-i18n="dom_vasomotor">I. Вазомоторные симптомы</div>
+  <table>
+    <tr>
+      <th style="width:40px;">№</th>
+      <th data-i18n="symptom_col">Симптом</th>
+      <th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <!-- Q1–Q5 -->
+    <tr>
+      <td>1</td>
+      <td data-i18n="q1">Приливы жара (внезапные ощущения жара в теле)</td>
+      <td class="answers" data-q-label="q1"></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td data-i18n="q2">Повышенная потливость без физической нагрузки</td>
+      <td class="answers" data-q-label="q2"></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td data-i18n="q3">Ночная потливость</td>
+      <td class="answers" data-q-label="q3"></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td data-i18n="q4">Ощущение «жара» в лице, груди, руках</td>
+      <td class="answers" data-q-label="q4"></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td data-i18n="q5">Ощущение покалывания или «горячих точек» на коже</td>
+      <td class="answers" data-q-label="q5"></td>
+    </tr>
+  </table>
+
+  <!-- Физический домен Q6–Q12 -->
+  <div class="domain-title" data-i18n="dom_physical">II. Физические симптомы</div>
+  <table>
+    <tr>
+      <th>№</th><th data-i18n="symptom_col">Симптом</th><th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <tr><td>6</td><td data-i18n="q6">Боли или скованность в суставах</td><td class="answers" data-q-label="q6"></td></tr>
+    <tr><td>7</td><td data-i18n="q7">Утомляемость, общая слабость</td><td class="answers" data-q-label="q7"></td></tr>
+    <tr><td>8</td><td data-i18n="q8">Головные боли</td><td class="answers" data-q-label="q8"></td></tr>
+    <tr><td>9</td><td data-i18n="q9">Нарушения сна (трудно заснуть, частые пробуждения)</td><td class="answers" data-q-label="q9"></td></tr>
+    <tr><td>10</td><td data-i18n="q10">Мышечные боли или спазмы</td><td class="answers" data-q-label="q10"></td></tr>
+    <tr><td>11</td><td data-i18n="q11">Ощущение отёчности</td><td class="answers" data-q-label="q11"></td></tr>
+    <tr><td>12</td><td data-i18n="q12">Снижение энергии, нежелание выполнять обычные дела</td><td class="answers" data-q-label="q12"></td></tr>
+  </table>
+
+  <!-- Психосоциальный домен Q13–Q21 -->
+  <div class="domain-title" data-i18n="dom_psychosocial">III. Психосоциальные симптомы</div>
+  <table>
+    <tr>
+      <th>№</th><th data-i18n="symptom_col">Симптом</th><th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <tr><td>13</td><td data-i18n="q13">Чувство тревоги, беспокойства</td><td class="answers" data-q-label="q13"></td></tr>
+    <tr><td>14</td><td data-i18n="q14">Чувство подавленности, сниженного настроения</td><td class="answers" data-q-label="q14"></td></tr>
+    <tr><td>15</td><td data-i18n="q15">Проблемы с концентрацией внимания</td><td class="answers" data-q-label="q15"></td></tr>
+    <tr><td>16</td><td data-i18n="q16">Ухудшение памяти (трудно вспомнить слова, даты, события)</td><td class="answers" data-q-label="q16"></td></tr>
+    <tr><td>17</td><td data-i18n="q17">Снижение интереса к обычным занятиям</td><td class="answers" data-q-label="q17"></td></tr>
+    <tr><td>18</td><td data-i18n="q18">Ощущение, что другие люди не понимают ваше состояние</td><td class="answers" data-q-label="q18"></td></tr>
+    <tr><td>19</td><td data-i18n="q19">Чувство одиночества</td><td class="answers" data-q-label="q19"></td></tr>
+    <tr><td>20</td><td data-i18n="q20">Снижение удовлетворённости социальными контактами</td><td class="answers" data-q-label="q20"></td></tr>
+    <tr><td>21</td><td data-i18n="q21">Чувство, что менопауза мешает вашей повседневной жизни</td><td class="answers" data-q-label="q21"></td></tr>
+  </table>
+
+  <!-- Сексуальный домен Q22–Q26 -->
+  <div class="domain-title" data-i18n="dom_sexual">IV. Сексуальные симптомы</div>
+  <table>
+    <tr>
+      <th>№</th><th data-i18n="symptom_col">Симптом</th><th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <tr><td>22</td><td data-i18n="q22">Сухость влагалища</td><td class="answers" data-q-label="q22"></td></tr>
+    <tr><td>23</td><td data-i18n="q23">Боль или дискомфорт при половом контакте</td><td class="answers" data-q-label="q23"></td></tr>
+    <tr><td>24</td><td data-i18n="q24">Снижение полового желания</td><td class="answers" data-q-label="q24"></td></tr>
+    <tr><td>25</td><td data-i18n="q25">Снижение удовлетворённости от сексуальной жизни</td><td class="answers" data-q-label="q25"></td></tr>
+    <tr><td>26</td><td data-i18n="q26">Ощущение, что сексуальная жизнь стала менее значимой</td><td class="answers" data-q-label="q26"></td></tr>
+  </table>
+
+  <!-- Дополнительные симптомы Q27–Q29 -->
+  <div class="domain-title" data-i18n="dom_other">V. Дополнительные симптомы</div>
+  <table>
+    <tr>
+      <th>№</th><th data-i18n="symptom_col">Симптом</th><th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <tr><td>27</td><td data-i18n="q27">Ощущение учащённого сердцебиения без явной причины</td><td class="answers" data-q-label="q27"></td></tr>
+    <tr><td>28</td><td data-i18n="q28">Ощущение перепадов настроения (от раздражения к апатии)</td><td class="answers" data-q-label="q28"></td></tr>
+    <tr><td>29</td><td data-i18n="q29">Чувство, что ваше тело изменилось и вы «не в себе»</td><td class="answers" data-q-label="q29"></td></tr>
+  </table>
+
+  <!-- Глобальное качество жизни Q30 -->
+  <div class="domain-title" data-i18n="dom_global">VI. Глобальное качество жизни</div>
+  <table>
+    <tr>
+      <th style="width:40px;">№</th>
+      <th data-i18n="symptom_col">Вопрос</th>
+      <th class="scale-header" data-i18n="answer_col">Ответ (0–6)</th>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td data-i18n="q30">В целом, как вы оцениваете своё качество жизни в текущий период?</td>
+      <td class="answers" data-q-label="q30"></td>
+    </tr>
+  </table>
+
+  <button type="button" class="btn" onclick="calculateScores()" data-i18n="btn_calc">
+    Рассчитать показатели
+  </button>
+  <button type="reset" class="btn secondary" data-i18n="btn_reset">
+    Сбросить
+  </button>
+  <button type="button" class="btn csv" onclick="downloadCSV()" data-i18n="btn_csv">
+    Скачать результаты (CSV)
+  </button>
+
+  <div id="error" class="error"></div>
+</form>
+
+<div id="results" class="results" style="display:none;">
+  <h2 data-i18n="results_title">Результаты MENQOL</h2>
+  <div class="result-line" id="resV"></div>
+  <div class="result-line" id="resP"></div>
+  <div class="result-line" id="resPS"></div>
+  <div class="result-line" id="resS"></div>
+  <div class="result-line" id="resTotal"></div>
+  <div class="result-line" id="resTotal29"></div>
+  <div class="result-line" id="resGlobal"></div>
+  <p class="note" data-i18n="results_note">
+    Интерпретация: 0–1.5 — низкая нагрузка; 1.5–3.0 — умеренная; 3.0–4.5 — значительная; &gt;4.5 — высокая симптоматическая нагрузка.
+  </p>
+</div>
+
+<script>
+// локализация текстов RU/EN (минимально)
+const i18n = {
+  ru: {
+    lang_label: "Язык / Language:",
+    title: "MENQOL — Менопаузальный специфический опросник качества жизни",
+    instr_1: "Инструкция: оцените, насколько в течение последнего месяца вас беспокоил каждый симптом.",
+    instr_2: "Шкала: 0 — не беспокоит; 1 — слишком слабо, чтобы сказать; 2 — немного; 3 — средне; 4 — достаточно сильно; 5 — очень сильно; 6 — чрезвычайно сильно.",
+    instr_3: "Все поля обязательны. После заполнения нажмите «Рассчитать показатели» для получения доменных и общего scores.",
+    patient_id_label: "ID пациентки / Patient ID:",
+    date_label: "Дата / Date:",
+    symptom_col: "Симптом",
+    answer_col: "Ответ (0–6)",
+    dom_vasomotor: "I. Вазомоторные симптомы",
+    dom_physical: "II. Физические симптомы",
+    dom_psychosocial: "III. Психосоциальные симптомы",
+    dom_sexual: "IV. Сексуальные симптомы",
+    dom_other: "V. Дополнительные симптомы",
+    dom_global: "VI. Глобальное качество жизни",
+    q1: "Приливы жара (внезапные ощущения жара в теле)",
+    q2: "Повышенная потливость без физической нагрузки",
+    q3: "Ночная потливость",
+    q4: "Ощущение «жара» в лице, груди, руках",
+    q5: "Ощущение покалывания или «горячих точек» на коже",
+    q6: "Боли или скованность в суставах",
+    q7: "Утомляемость, общая слабость",
+    q8: "Головные боли",
+    q9: "Нарушения сна (трудно заснуть, частые пробуждения)",
+    q10: "Мышечные боли или спазмы",
+    q11: "Ощущение отёчности",
+    q12: "Снижение энергии, нежелание выполнять обычные дела",
+    q13: "Чувство тревоги, беспокойства",
+    q14: "Чувство подавленности, сниженного настроения",
+    q15: "Проблемы с концентрацией внимания",
+    q16: "Ухудшение памяти (трудно вспомнить слова, даты, события)",
+    q17: "Снижение интереса к обычным занятиям",
+    q18: "Ощущение, что другие люди не понимают ваше состояние",
+    q19: "Чувство одиночества",
+    q20: "Снижение удовлетворённости социальными контактами",
+    q21: "Чувство, что менопауза мешает вашей повседневной жизни",
+    q22: "Сухость влагалища",
+    q23: "Боль или дискомфорт при половом контакте",
+    q24: "Снижение полового желания",
+    q25: "Снижение удовлетворённости от сексуальной жизни",
+    q26: "Ощущение, что сексуальная жизнь стала менее значимой",
+    q27: "Ощущение учащённого сердцебиения без явной причины",
+    q28: "Ощущение перепадов настроения (от раздражения к апатии)",
+    q29: "Чувство, что ваше тело изменилось и вы «не в себе»",
+    q30: "В целом, как вы оцениваете своё качество жизни в текущий период?",
+    btn_calc: "Рассчитать показатели",
+    btn_reset: "Сбросить",
+    btn_csv: "Скачать результаты (CSV)",
+    results_title: "Результаты MENQOL",
+    results_note: "Интерпретация: 0–1.5 — низкая нагрузка; 1.5–3.0 — умеренная; 3.0–4.5 — значительная; >4.5 — высокая симптоматическая нагрузка.",
+  },
+  en: {
+    lang_label: "Language / Язык:",
+    title: "MENQOL — Menopause-Specific Quality of Life Questionnaire",
+    instr_1: "Instructions: Please rate how much each symptom has bothered you during the last month.",
+    instr_2: "Scale: 0 — not at all; 1 — very slightly; 2 — a little; 3 — moderately; 4 — quite a bit; 5 — a lot; 6 — extremely.",
+    instr_3: "All items are required. After completion, click “Calculate scores” to see domain and total scores.",
+    patient_id_label: "Patient ID / ID пациентки:",
+    date_label: "Date / Дата:",
+    symptom_col: "Symptom",
+    answer_col: "Response (0–6)",
+    dom_vasomotor: "I. Vasomotor symptoms",
+    dom_physical: "II. Physical symptoms",
+    dom_psychosocial: "III. Psychosocial symptoms",
+    dom_sexual: "IV. Sexual symptoms",
+    dom_other: "V. Additional symptoms",
+    dom_global: "VI. Global quality of life",
+    q1: "Hot flushes (sudden feelings of heat in the body)",
+    q2: "Increased sweating without physical exertion",
+    q3: "Night sweats",
+    q4: "Feeling of heat in face, chest, arms",
+    q5: "Tingling or “hot spots” on the skin",
+    q6: "Joint pain or stiffness",
+    q7: "Fatigue, general weakness",
+    q8: "Headaches",
+    q9: "Sleep problems (difficulty falling asleep, frequent awakenings)",
+    q10: "Muscle pain or cramps",
+    q11: "Feeling of swelling or puffiness",
+    q12: "Low energy, lack of motivation for usual activities",
+    q13: "Feeling anxious or worried",
+    q14: "Feeling depressed or low in mood",
+    q15: "Difficulty concentrating",
+    q16: "Memory problems (difficulty recalling words, dates, events)",
+    q17: "Reduced interest in usual activities",
+    q18: "Feeling that others do not understand your condition",
+    q19: "Feeling lonely",
+    q20: "Reduced satisfaction with social contacts",
+    q21: "Feeling that menopause interferes with your daily life",
+    q22: "Vaginal dryness",
+    q23: "Pain or discomfort during sexual intercourse",
+    q24: "Reduced sexual desire",
+    q25: "Reduced satisfaction with sexual life",
+    q26: "Feeling that sexual life has become less important",
+    q27: "Feeling of rapid heartbeat without obvious reason",
+    q28: "Mood swings (from irritability to apathy)",
+    q29: "Feeling that your body has changed and you are “not yourself”",
+    q30: "Overall, how would you rate your quality of life at this time?",
+    btn_calc: "Calculate scores",
+    btn_reset: "Reset",
+    btn_csv: "Download results (CSV)",
+    results_title: "MENQOL results",
+    results_note: "Interpretation: 0–1.5 — low burden; 1.5–3.0 — moderate; 3.0–4.5 — substantial; >4.5 — high symptom burden.",
+  }
+};
+
+let currentLocale = 'ru';
+
+function renderAnswers() {
+  // рендерим radio-кнопки 0–6 для всех data-q-label
+  const cells = document.querySelectorAll('[data-q-label]');
+  cells.forEach(cell => {
+    const qName = cell.getAttribute('data-q-label');
+    let html = '';
+    for (let v = 0; v <= 6; v++) {
+      html += `<label>${v} <input type="radio" name="${qName}" value="${v}" required></label>`;
+    }
+    cell.innerHTML = html;
+  });
+}
+
+function setLocale(locale) {
+  currentLocale = locale;
+  const dict = i18n[locale];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+  // переключение активной кнопки
+  document.getElementById('btnRu').classList.toggle('active', locale === 'ru');
+  document.getElementById('btnEn').classList.toggle('active', locale === 'en');
+}
+
+function getValue(form, name) {
+  const radios = form.elements[name];
+  if (!radios) return null;
+  if (radios.length === undefined) {
+    return radios.checked ? Number(radios.value) : null;
+  }
+  for (let r of radios) {
+    if (r.checked) return Number(r.value);
+  }
+  return null;
+}
+
+function calculateScores() {
+  const form = document.getElementById('menqolForm');
+  const errorDiv = document.getElementById('error');
+  const resultsDiv = document.getElementById('results');
+
+  errorDiv.textContent = '';
+  resultsDiv.style.display = 'none';
+
+  // проверяем, что все q1–q30 заполнены
+  for (let i = 1; i <= 30; i++) {
+    const val = getValue(form, 'q' + i);
+    if (val === null || isNaN(val)) {
+      const msg = currentLocale === 'ru'
+        ? 'Пожалуйста, заполните все вопросы (не заполнен вопрос № ' + i + ').'
+        : 'Please answer all items (missing item #' + i + ').';
+      errorDiv.textContent = msg;
+      return;
+    }
+  }
+
+  const vals = {};
+  for (let i = 1; i <= 30; i++) {
+    vals['q' + i] = getValue(form, 'q' + i);
+  }
+
+  const V  = [1,2,3,4,5].map(i => vals['q'+i]);
+  const P  = [6,7,8,9,10,11,12].map(i => vals['q'+i]);
+  const PS = [13,14,15,16,17,18,19,20,21].map(i => vals['q'+i]);
+  const S  = [22,23,24,25,26].map(i => vals['q'+i]);
+  const ALL26 = [];
+  for (let i = 1; i <= 26; i++) ALL26.push(vals['q'+i]);
+  const ALL29 = [];
+  for (let i = 1; i <= 29; i++) ALL29.push(vals['q'+i]);
+
+  function avg(arr) {
+    return arr.reduce((a,b)=>a+b,0) / arr.length;
+  }
+
+  const sV = avg(V).toFixed(2);
+  const sP = avg(P).toFixed(2);
+  const sPS = avg(PS).toFixed(2);
+  const sS = avg(S).toFixed(2);
+  const sTotal26 = avg(ALL26).toFixed(2);
+  const sTotal29 = avg(ALL29).toFixed(2);
+  const gQOL = vals['q30'];
+
+  document.getElementById('resV').textContent   =
+    (currentLocale === 'ru' ? 'Вазомоторный домен (S_V): ' : 'Vasomotor domain (S_V): ') + sV;
+  document.getElementById('resP').textContent   =
+    (currentLocale === 'ru' ? 'Физический домен (S_P): ' : 'Physical domain (S_P): ') + sP;
+  document.getElementById('resPS').textContent  =
+    (currentLocale === 'ru' ? 'Психосоциальный домен (S_PS): ' : 'Psychosocial domain (S_PS): ') + sPS;
+  document.getElementById('resS').textContent   =
+    (currentLocale === 'ru' ? 'Сексуальный домен (S_S): ' : 'Sexual domain (S_S): ') + sS;
+  document.getElementById('resTotal').textContent =
+    (currentLocale === 'ru'
+      ? 'Общий MENQOL-total (1–26): '
+      : 'Total MENQOL (items 1–26): ') + sTotal26;
+  document.getElementById('resTotal29').textContent =
+    (currentLocale === 'ru'
+      ? 'Общий MENQOL-total (1–29): '
+      : 'Total MENQOL (items 1–29): ') + sTotal29;
+  document.getElementById('resGlobal').textContent =
+    (currentLocale === 'ru'
+      ? 'Глобальное качество жизни (Q30): '
+      : 'Global quality of life (Q30): ') + gQOL;
+
+  resultsDiv.style.display = 'block';
+}
+
+function downloadCSV() {
+  const form = document.getElementById('menqolForm');
+  // сначала проверим, что scores посчитаны (либо просто соберём сырые ответы)
+  const vals = {};
+  for (let i = 1; i <= 30; i++) {
+    const v = getValue(form, 'q' + i);
+    vals['q'+i] = v != null ? v : '';
+  }
+
+  const V  = [1,2,3,4,5].map(i => vals['q'+i] || 0);
+  const P  = [6,7,8,9,10,11,12].map(i => vals['q'+i] || 0);
+  const PS = [13,14,15,16,17,18,19,20,21].map(i => vals['q'+i] || 0);
+  const S  = [22,23,24,25,26].map(i => vals['q'+i] || 0);
+  const ALL26 = [];
+  for (let i = 1; i <= 26; i++) ALL26.push(vals['q'+i] || 0);
+  const ALL29 = [];
+  for (let i = 1; i <= 29; i++) ALL29.push(vals['q'+i] || 0);
+
+  function avg(arr) {
+    return arr.reduce((a,b)=>a+b,0) / arr.length;
+  }
+
+  const sV = avg(V).toFixed(2);
+  const sP = avg(P).toFixed(2);
+  const sPS = avg(PS).toFixed(2);
+  const sS = avg(S).toFixed(2);
+  const sTotal26 = avg(ALL26).toFixed(2);
+  const sTotal29 = avg(ALL29).toFixed(2);
+  const gQOL = vals['q30'];
+
+  const patientId = document.getElementById('patientId').value || '';
+  const examDate = document.getElementById('examDate').value || '';
+
+  // заголовки CSV
+  const headers = [
+    'PatientID','Date',
+    'Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12',
+    'Q13','Q14','Q15','Q16','Q17','Q18','Q19','Q20','Q21',
+    'Q22','Q23','Q24','Q25','Q26','Q27','Q28','Q29','Q30',
+    'S_V','S_P','S_PS','S_S','S_total_26','S_total_29','G_QOL'
+  ];
+
+  const row = [
+    patientId, examDate,
+    vals.q1, vals.q2, vals.q3, vals.q4, vals.q5,
+    vals.q6, vals.q7, vals.q8, vals.q9, vals.q10, vals.q11, vals.q12,
+    vals.q13, vals.q14, vals.q15, vals.q16, vals.q17, vals.q18, vals.q19, vals.q20, vals.q21,
+    vals.q22, vals.q23, vals.q24, vals.q25, vals.q26, vals.q27, vals.q28, vals.q29, vals.q30,
+    sV, sP, sPS, sS, sTotal26, sTotal29, gQOL
+  ];
+
+  let csv = '';
+  csv += headers.join(',') + '\n';
+  csv += row.join(',') + '\n';
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  const fnameBase = currentLocale === 'ru' ? 'MENQOL_RU' : 'MENQOL_EN';
+  link.setAttribute('download', fnameBase + '_' + (patientId || 'patient') + '.csv');
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// инициализация
+document.addEventListener('DOMContentLoaded', () => {
+  renderAnswers();
+  setLocale('ru');
+});
+</script>
+
+</body>
+</html>
